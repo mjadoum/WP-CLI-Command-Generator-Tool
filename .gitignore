@@ -1,0 +1,8 @@
+# Never commit credentials
+*.key
+*.pk
+*.pem
+.env
+*password*
+*.txt
+.DS_Store

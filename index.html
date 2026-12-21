@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WP CLI command generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2E3135;--head:#3F4245;--mute:#63676B;--green:#8DC63F;--green-dk:#4E7A1C;--green-ink:#1E2A0E;--line:#C9CFC2;--line-lt:#E1E5DC;--soft:#F5F6F3;--err:#B3261E;--warn:#D98A1F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif}
+code,pre{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+button,input{font:inherit;color:inherit}
+a{color:var(--green-dk)}a:hover{color:#3A5C14}
+input:focus-visible,button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:24px 24px 48px;display:flex;flex-direction:column;gap:32px}
+header{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding-bottom:20px;border-bottom:3px solid var(--green)}
+header img{height:60px;width:auto;display:block}
+h1{margin:0;font-size:24px;font-weight:700;line-height:1.2;color:var(--head)}
+h2{margin:0;font-size:18px;font-weight:700;color:var(--head)}
+h3{margin:0;font-size:15px;font-weight:700;color:var(--green-dk)}
+section,form{display:flex;flex-direction:column;gap:12px}
+form{gap:22px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
+.site{border:1px solid var(--line-lt);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.cmdrow{display:flex;gap:10px;align-items:center}
+.cmdrow>div{flex:1;display:flex;flex-direction:column;gap:2px}
+.cmdrow span{font-size:13px;font-weight:600;color:var(--mute)}
+.cmdrow code{font-size:12.5px;background:var(--soft);border-radius:6px;padding:6px 8px;overflow-wrap:anywhere}
+.btn{flex:none;min-height:44px;min-width:72px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--head);font-size:14px;font-weight:600;cursor:pointer}
+.cmdrow .btn{align-self:flex-end}
+fieldset{border:0;padding:0;margin:0}
+legend,.lab{font-weight:600;padding:0;margin-bottom:8px;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #D6DBD0;background:#fff;color:var(--head);font-size:15px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-weight:600}
+.check input{width:20px;height:20px;accent-color:#6EA22E;margin:0}
+.field{display:flex;flex-direction:column;gap:6px}
+.field .lab{margin:0}
+.hint{margin:0;font-size:14px;color:var(--mute)}
+.field input{width:100%;min-height:44px;padding:10px 12px;background:#fff;border-radius:8px;border:1px solid var(--line);font-size:16px}
+.field .msg{margin:0;font-size:14px;color:var(--err);display:none}
+.field.err input{border-color:var(--err)}
+.field.err .msg{display:block}
+.hide{display:none!important}
+.titlerow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{background:var(--green);color:var(--green-ink);font-weight:700;font-size:13px;border-radius:6px;padding:2px 8px}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.65;background:var(--ink);border-radius:10px;padding:18px;min-height:3.3em;color:#EEF1EA}
+pre .p{color:var(--green);user-select:none}
+pre .gap{color:#B7DD80;border-bottom:1px dashed var(--green)}
+.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.btn.pri{min-height:46px;padding:0 22px;border:0;background:var(--green);color:var(--green-ink);font-size:16px;font-weight:700}
+.warn{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.warn li{border-left:3px solid var(--green);padding:4px 12px;font-size:14px;color:var(--head)}
+.warn li.w{border-color:var(--warn)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <img src="assets/rsk-biocensus-logo.png" alt="RSK Biocensus, experts in ecology" width="143" height="60">
+  <h1>WP CLI command generator</h1>
+</header>
+
+<section>
+  <h2>1. Connect first</h2>
+  <div class="cols" id="conn"></div>
+</section>
+
+<form id="f" autocomplete="off">
+  <h2>2. Choose what to export</h2>
+
+  <fieldset>
+    <legend>Your initials</legend>
+    <div class="seg" id="ini"></div>
+  </fieldset>
+
+  <label class="check" id="dryBox"><input type="checkbox" id="dry"> Preview only (dry run): no Git commit</label>
+
+  <fieldset>
+    <legend>What do you want to export?</legend>
+    <div class="seg" id="what"></div>
+  </fieldset>
+
+  <fieldset id="relBox">
+    <legend>Just the form, or related views / actions / styles too?</legend>
+    <div class="seg" id="rel"></div>
+  </fieldset>
+
+  <fieldset id="byBox">
+    <legend>Which items?</legend>
+    <div class="seg" id="by"></div>
+  </fieldset>
+
+  <div class="field" id="valBox">
+    <label class="lab" for="val" id="valLab">IDs</label>
+    <p class="hint" id="valHint">Separate several with commas.</p>
+    <input type="text" id="val" placeholder="e.g. 761, 772">
+    <p class="msg">Enter at least one value.</p>
+  </div>
+
+  <div class="cols">
+    <div class="field" id="msgBox">
+      <label class="lab" for="message">Git commit message</label>
+      <p class="hint">Your initials are added to the start.</p>
+      <input type="text" id="message" placeholder="e.g. Contact form with views and actions">
+      <p class="msg">A commit message is needed for a real export.</p>
+    </div>
+    <div class="field" id="notesBox">
+      <label class="lab" for="notes">Note for the export log</label>
+      <p class="hint">Details of changes that aren't quick to spot.</p>
+      <input type="text" id="notes" placeholder="e.g. Added conditional logic to field 14">
+      <p class="msg">A log note is needed for a real export.</p>
+    </div>
+  </div>
+
+  <div><button type="button" class="btn" id="reset">Clear form</button></div>
+</form>
+
+<section aria-live="polite">
+  <div class="titlerow">
+    <h2>3. Command to paste in the terminal</h2>
+    <span class="badge hide" id="dryBadge">Dry run</span>
+  </div>
+  <pre id="cmd"></pre>
+  <div class="actions">
+    <button type="button" class="btn pri" id="copy">Copy command</button>
+    <p class="hint" id="status"></p>
+  </div>
+  <ul class="warn" id="warn"></ul>
+</section>
+
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---- Settings: edit these lists to change the options ----
+const INITIALS = ['MJ', 'LT'];
+const WHAT = [
+  {k:'forms', t:'Forms'}, {k:'views', t:'Views'}, {k:'actions', t:'Actions'},
+  {k:'styles', t:'Styles', noDry:true}, {k:'pages', t:'Pages', noDry:true, exact:true},
+  {k:'snippets', t:'Code snippets', noDry:true, exact:true}, {k:'perfmatters', t:'Perfmatters'},
+  {k:'plugins', t:'Plugins', noDry:true}, {k:'theme', t:'Theme'}
+];
+const BY  = [{k:'all', t:"All, don't filter"}, {k:'ids', t:'By ID'}, {k:'names', t:'By name'}];
+const REL = [{k:'only', t:'Form only'}, {k:'related', t:'With related views, actions, styles'}];
+const CONN = [
+  {site:'Dev2 site', items:[
+    {t:'SSH', c:'cd ~/.ssh && ssh -i siteground_biocensus.key -p 18765 u5-q1ovg9sf5c3k@ssh.biocensus.co.uk'},
+    {t:'Site folder', c:'cd ~/www/dev2.biocensus.co.uk/public_html'}]},
+  {site:'Portal (live) site', items:[
+    {t:'SSH', c:'cd ~/.ssh_live && ssh -i siteground_biocensus.key -p 18765 u2-ak9t7ft5jkrz@c55780.sgvps.net'},
+    {t:'Site folder', c:'cd ~/www/portal.rskbiocensus.com/public_html'}]}
+];
+
+// The exporter runs git commit -m "<message>" without escaping, so these characters are removed from the message
+const UNSAFE = /["`$\\]/g;
+const q = s => '"' + String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\$/g,'\\$').replace(/`/g,'\\`') + '"';
+// The exporter splits names and IDs on commas AND spaces
+const words = s => s.split(/[,\s]+/).map(x => x.trim()).filter(Boolean);
+
+const state = {ini:'MJ', what:'forms', rel:'only', by:'ids', touched:false};
+try { const s = localStorage.getItem('wpcli-gen-ini'); if (INITIALS.includes(s)) state.ini = s; } catch (e) {}
+
+function seg(el, key, opts) {
+  $(el).innerHTML = opts.map(o =>
+    `<button type="button" data-k="${key}" data-v="${esc(o.k)}" aria-pressed="${o.k === state[key]}">${esc(o.t)}</button>`).join('');
+}
+
+$('conn').innerHTML = CONN.map((g, gi) => `<div class="site"><h3>${esc(g.site)}</h3>${g.items.map((c, i) =>
+  `<div class="cmdrow"><div><span>${esc(c.t)}</span><code>${esc(c.c)}</code></div>
+   <button type="button" class="btn" data-c="${gi}-${i}" aria-label="Copy ${esc(g.site)} ${esc(c.t)} command">Copy</button></div>`).join('')}</div>`).join('');
+
+let command = '', ok = false;
+
+function render() {
+  const s = state, W = WHAT.find(w => w.k === s.what);
+  const isTheme = s.what === 'theme', onlyForms = s.what === 'forms';
+  const related = onlyForms && s.rel === 'related';
+  const nameOnly = s.what === 'plugins';
+  const dry = !isTheme && $('dry').checked;
+  const byOpts = BY.filter(b => !((nameOnly && b.k === 'ids') || (related && b.k === 'all')));
+  if (!byOpts.some(b => b.k === s.by)) s.by = nameOnly ? 'names' : 'ids';
+  const by = s.by, needVal = !isTheme && by !== 'all';
+
+  seg('ini', 'ini', INITIALS.map(i => ({k:i, t:i})));
+  seg('what', 'what', WHAT);
+  seg('rel', 'rel', REL);
+  seg('by', 'by', byOpts);
+
+  $('dryBox').classList.toggle('hide', isTheme);
+  $('relBox').classList.toggle('hide', !onlyForms);
+  $('byBox').classList.toggle('hide', isTheme);
+  $('valBox').classList.toggle('hide', !needVal);
+  $('dryBadge').classList.toggle('hide', !dry);
+  $('valLab').textContent = by === 'names' ? 'Names' : 'IDs';
+  $('valHint').textContent = by === 'names'
+    ? 'Separate several with commas. Spaces also split words, so use one word per name where you can.'
+    : 'Separate several with commas.';
+  $('val').placeholder = by === 'names' ? (nameOnly ? 'e.g. hello' : 'e.g. survey, test') : 'e.g. 761, 772';
+
+  // values
+  const rawVal = $('val').value;
+  let list = words(rawVal), dropped = [];
+  if (by === 'ids') { dropped = list.filter(x => !/^\d+$/.test(x)); list = list.filter(x => /^\d+$/.test(x)); }
+  const rawMsg = $('message').value.trim();
+  const msg = rawMsg.replace(UNSAFE, '').replace(/\s{2,}/g, ' ').trim();
+  const notes = $('notes').value.trim().replace(/\s*\n\s*/g, ' ');
+  const errs = {valBox: needVal && !list.length, msgBox: !dry && !msg, notesBox: !dry && !notes};
+  for (const k in errs) $(k).classList.toggle('err', s.touched && errs[k]);
+  ok = !Object.values(errs).some(Boolean);
+
+  // command (missing parts shown as placeholders)
+  const parts = [];
+  const add = (text, gap) => parts.push({text, gap});
+  add(isTheme ? 'wp portal_tracking_theme' : 'wp portal_tracking');
+  if (!isTheme) add('--include=' + s.what);
+  if (needVal) list.length ? add(`--${by}=` + q(list.join(','))) : add(`--${by}="…"`, true);
+  if (related) add('--with-related');
+  if (!dry || msg) msg ? add('--message=' + q(`${s.ini} - ${msg}`)) : add(`--message="${s.ini} - …"`, true);
+  if (!dry || notes) notes ? add('--notes=' + q(`${s.ini} - ${notes}`)) : add(`--notes="${s.ini} - …"`, true);
+  if (dry) add('--dry-run');
+  command = parts.map(p => p.text).join(' ');
+  $('cmd').innerHTML = '<span class="p">$ </span>' + parts.map(p => p.gap ? `<span class="gap">${esc(p.text)}</span>` : esc(p.text)).join(' ');
+
+  const missing = [];
+  if (errs.valBox) missing.push('the IDs or names');
+  if (errs.msgBox) missing.push('a Git commit message');
+  if (errs.notesBox) missing.push('a note for the export log');
+  if (!$('status').dataset.copied) $('status').textContent = ok ? 'Ready to copy.' : 'Still needed: ' + missing.join(', ') + '.';
+
+  // warnings: how the exporter (v4.1.0) behaves
+  const w = [];
+  if (dry) {
+    const real = W.noDry ? [W.k] : [];
+    if (related) real.push('styles');
+    if (real.length) w.push(['w', `Dry run doesn't cover ${real.join(', ')}.`, 'Those files are still written. Only the Git commit is skipped.']);
+  }
+  if (/["`$\\]/.test(rawMsg)) w.push(['w', 'Removed " ` $ \\ from the message.', 'The exporter puts the message straight into git commit -m "…", so these would break the commit.']);
+  if (dropped.length) w.push(['w', `Ignored ${dropped.map(d => '"' + d + '"').join(', ')}.`, 'IDs must be numbers.']);
+  if (by === 'names') {
+    const multi = rawVal.split(',').some(n => /\S\s+\S/.test(n.trim()));
+    if (multi) w.push(['w', 'Names with spaces are split into separate words.', '"Survey Form" searches for "Survey" and "Form" separately.']);
+    if (W.exact && multi) w.push(['w', `${W.t} need an exact name match,`, 'so a name with a space in it will never match.']);
+    if (nameOnly) w.push(['', 'Plugins:', 'match the exact plugin folder name, e.g. hello.']);
+  }
+  if (by === 'ids' && (s.what === 'views' || s.what === 'actions')) w.push(['', 'Views and actions:', 'an ID also matches every item linked to the form with that ID.']);
+  if (by === 'ids' && s.what === 'perfmatters') w.push(['', 'Perfmatters IDs:', 'the number at the start of the file name, e.g. 47 in 47-competency-sign-off-button.php.']);
+  if (isTheme) w.push(['', 'Theme:', 'no dry run or filter. It copies the whole active theme and only commits if something changed.']);
+  $('warn').innerHTML = w.map(([c, b, t]) => `<li class="${c}"><b>${esc(b)}</b> ${esc(t)}</li>`).join('');
+}
+
+async function copy(text, btn, label) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const t = document.createElement('textarea');
+    t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); } catch (e2) {}
+    t.remove();
+  }
+  btn.textContent = 'Copied';
+  clearTimeout(btn._t);
+  btn._t = setTimeout(() => { btn.textContent = label; }, 1600);
+}
+
+function clearCopied() { delete $('status').dataset.copied; }
+
+// events
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-k]');
+  if (b) {
+    state[b.dataset.k] = b.dataset.v;
+    if (b.dataset.k === 'ini') { try { localStorage.setItem('wpcli-gen-ini', b.dataset.v); } catch (e2) {} }
+    clearCopied(); render();
+  }
+  const c = e.target.closest('[data-c]');
+  if (c) { const [g, i] = c.dataset.c.split('-'); copy(CONN[g].items[i].c, c, 'Copy'); }
+});
+$('f').addEventListener('input', () => { clearCopied(); render(); });
+$('f').addEventListener('submit', e => e.preventDefault());
+$('copy').addEventListener('click', e => {
+  state.touched = true; render();
+  if (!ok) return;
+  copy(command, e.currentTarget, 'Copy command');
+  $('status').dataset.copied = '1';
+  $('status').textContent = 'Copied. Paste it into the terminal from the public_html folder.';
+});
+$('reset').addEventListener('click', () => {
+  ['val', 'message', 'notes'].forEach(i => { $(i).value = ''; });
+  $('dry').checked = false;
+  Object.assign(state, {what:'forms', rel:'only', by:'ids', touched:false});
+  clearCopied(); render();
+});
+
+render();
+}
+</script>
+</body>
+</html>

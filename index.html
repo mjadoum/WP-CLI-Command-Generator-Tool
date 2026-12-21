@@ -154,10 +154,10 @@ const BY  = [{k:'all', t:"All, don't filter"}, {k:'ids', t:'By ID'}, {k:'names',
 const REL = [{k:'only', t:'Form only'}, {k:'related', t:'With related views, actions, styles'}];
 const CONN = [
   {site:'Dev2 site', items:[
-    {t:'SSH', c:'cd ~/.ssh && ssh -i siteground_biocensus.key -p 18765 u5-q1ovg9sf5c3k@ssh.biocensus.co.uk'},
+    {t:'SSH', c:'ssh -i "$HOME/.ssh/siteground_biocensus.key" -p 18765 u5-q1ovg9sf5c3k@ssh.biocensus.co.uk'},
     {t:'Site folder', c:'cd ~/www/dev2.biocensus.co.uk/public_html'}]},
   {site:'Portal (live) site', items:[
-    {t:'SSH', c:'cd ~/.ssh_live && ssh -i siteground_biocensus.key -p 18765 u2-ak9t7ft5jkrz@c55780.sgvps.net'},
+    {t:'SSH', c:'ssh -i "$HOME/.ssh_live/siteground_biocensus.key" -p 18765 u2-ak9t7ft5jkrz@c55780.sgvps.net'},
     {t:'Site folder', c:'cd ~/www/portal.rskbiocensus.com/public_html'}]}
 ];
 
